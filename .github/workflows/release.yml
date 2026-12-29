@@ -1,0 +1,26 @@
+# Publishes a version when its tag is pushed: `git tag v0.1.0 && git push origin v0.1.0`.
+# Run by hand (Actions, Release, Run workflow) it builds and keeps the files without publishing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+  publish:
+    needs: build
+    uses: kravn-ai/kravn-core/.github/workflows/publish.yml@main
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      notes: |
+        What lets Kravn use the programs of the computer. It comes inside the desktop app: download that one from [kravn-local](https://github.com/kravn-ai/kravn-local/releases).
